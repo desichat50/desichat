@@ -1,0 +1,10 @@
+{
+  "requireVerifiedForDM": true,
+  "allowImagesInRooms": "verified",
+  "allowVoiceNotesInRooms": "verified",
+  "enableGuestAccounts": true,
+  "enableVerifiedLounge": true,
+  "adPopupEnabled": true,
+  "adPopupEveryNMessages": 12,
+  "profanityFilter": true
+}

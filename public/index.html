@@ -1,0 +1,574 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>BharatChat — State-Wise Chat Rooms</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@600;700;800&family=Roboto:wght@400;500;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Global Maintenance Overlay (Master Admin Switch) -->
+  <div class="maintenance-overlay hidden" id="maintenanceOverlay">
+    <div class="join-card" style="text-align:center;max-width:420px">
+      <div class="join-badge" style="background:#fef3c7;color:#b45309;align-self:center">🛠️ MAINTENANCE MODE</div>
+      <h2 style="color:#0f172a">We'll Be Right Back!</h2>
+      <p id="maintenanceMsgText">BharatChat is currently under scheduled maintenance. We will be back shortly!</p>
+      <button type="button" class="dm-trigger" id="btnMaintenanceAdmin" style="align-self:center;font-size:11px">⚙️ Admin Unlock</button>
+    </div>
+  </div>
+
+  <!-- Quick Join Screen -->
+  <div class="join-screen" id="joinScreen">
+    <div class="join-card">
+      <div class="join-badge">18+ • STATE-WISE CHAT</div>
+      <h1>BharatChat Rooms</h1>
+      <p>Join as a Guest or sign in with your Verified account.</p>
+
+      <div class="inline-row" style="gap:6px">
+        <button type="button" class="primary-btn" id="tabGuestJoin" style="flex:1;padding:8px;font-size:12px">Quick Guest</button>
+        <button type="button" class="dm-trigger" id="tabSignup" style="flex:1;min-height:36px;font-size:12px">✨ Sign Up</button>
+        <button type="button" class="dm-trigger" id="tabDirectLogin" style="flex:1;min-height:36px;font-size:12px">✓ Login</button>
+      </div>
+
+      <div id="guestJoinPane" style="display:flex;flex-direction:column;gap:12px">
+        <div class="form-grid">
+          <label>
+            <span>Nickname</span>
+            <input type="text" id="joinName" maxlength="20" placeholder="e.g. Ajay, Nikita..." />
+          </label>
+          <label>
+            <span>City / State</span>
+            <input type="text" id="joinCity" maxlength="24" placeholder="e.g. Jaipur, Delhi..." value="Rajasthan" />
+          </label>
+          <label>
+            <span>Gender (Color-Coded)</span>
+            <select id="joinGender">
+              <option value="Male">👨 Male (Blue)</option>
+              <option value="Female">👩 Female (Pink)</option>
+              <option value="Other">🧑 Other (Purple)</option>
+            </select>
+          </label>
+          <label>
+            <span>Date of Birth (18+ Only)</span>
+            <input type="date" id="joinDob" />
+          </label>
+          <label>
+            <span>Starting State Room</span>
+            <select id="joinRoom">
+              <option value="all-india">🇮🇳 All India Lobby</option>
+              <option value="rajasthan">🏰 Rajasthan</option>
+              <option value="maharashtra">🌊 Maharashtra</option>
+              <option value="delhi">🏙️ Delhi</option>
+              <option value="uttar-pradesh">🌶️ Uttar Pradesh</option>
+              <option value="gujarat">🦁 Gujarat</option>
+            </select>
+          </label>
+        </div>
+
+        <label class="rules-check">
+          <input type="checkbox" id="rulesCheck" />
+          <span>I confirm I am 18+ years old and agree to the Terms of Service, Privacy Policy &amp; Community Rules.</span>
+        </label>
+
+        <small id="guestJoinHint" class="hint-text" style="color:#dc2626;font-weight:700"></small>
+        <button class="primary-btn" id="btnJoinChat">Enter Chat Rooms 🚀</button>
+      </div>
+
+      <div id="signupPane" class="hidden" style="display:flex;flex-direction:column;gap:10px">
+        <div class="form-grid">
+          <label>
+            <span>Unique Username</span>
+            <input type="text" id="signupUsernameInput" maxlength="20" placeholder="e.g. nikita_dl" />
+          </label>
+          <label>
+            <span>Password (min 6 chars)</span>
+            <input type="password" id="signupPasswordInput" placeholder="Create password" />
+          </label>
+          <label>
+            <span>City / State</span>
+            <input type="text" id="signupCityInput" maxlength="24" placeholder="e.g. Jaipur, Delhi..." value="Delhi" />
+          </label>
+          <label>
+            <span>Gender</span>
+            <select id="signupGenderInput">
+              <option value="Male">👨 Male (Blue)</option>
+              <option value="Female">👩 Female (Pink)</option>
+              <option value="Other">🧑 Other (Purple)</option>
+            </select>
+          </label>
+          <label>
+            <span>Date of Birth (18+ Only)</span>
+            <input type="date" id="signupDobInput" />
+          </label>
+        </div>
+        <label class="rules-check">
+          <input type="checkbox" id="signupTermsCheck" />
+          <span>I confirm I am 18+ years old and agree to the Terms of Service, Privacy Policy &amp; Safety Rules.</span>
+        </label>
+        <label style="font-size:11px;color:#475569;font-weight:700;display:flex;flex-direction:column;gap:4px">
+          <span>Email Address (for Verification &amp; Recovery)</span>
+          <div class="inline-row">
+            <input type="email" id="signupEmailInput" placeholder="your@email.com" />
+            <button type="button" class="small-btn" id="btnSignupSendOtp">Send OTP</button>
+          </div>
+        </label>
+        <div class="inline-row" id="signupOtpRow">
+          <input type="text" id="signupOtpInput" maxlength="6" placeholder="6-digit Email OTP" />
+          <button type="button" class="primary-btn" id="btnSignupSubmit">Create Account 🚀</button>
+        </div>
+        <small id="signupHint" class="hint-text"></small>
+      </div>
+
+      <div id="directLoginPane" class="hidden" style="display:flex;flex-direction:column;gap:10px">
+        <label style="font-size:11px;color:#475569;font-weight:700;display:flex;flex-direction:column;gap:4px">
+          <span>Username or Email</span>
+          <input type="text" id="loginIdentifierInput" placeholder="nikita_dl or your@email.com" />
+        </label>
+        <label style="font-size:11px;color:#475569;font-weight:700;display:flex;flex-direction:column;gap:4px">
+          <span>Password</span>
+          <input type="password" id="loginPasswordInput" placeholder="Enter your password" />
+        </label>
+        <button type="button" class="primary-btn" id="btnPasswordLogin">Login to Chat 🚀</button>
+
+        <details style="margin-top:4px;font-size:11px;color:#64748b">
+          <summary style="cursor:pointer;font-weight:600">Or login with Email OTP</summary>
+          <div style="display:flex;flex-direction:column;gap:8px;margin-top:8px">
+            <div class="inline-row">
+              <input type="email" id="directEmailInput" placeholder="your@email.com" />
+              <button type="button" class="small-btn" id="btnDirectSendOtp">Send OTP</button>
+            </div>
+            <div class="inline-row hidden" id="directOtpRow">
+              <input type="text" id="directOtpInput" maxlength="6" placeholder="Enter 6-digit OTP" />
+              <button type="button" class="primary-btn" id="btnDirectVerifyLogin">Sign In 🚀</button>
+            </div>
+          </div>
+        </details>
+        <small id="directLoginHint" class="hint-text"></small>
+      </div>
+      <div class="inline-row hidden" id="quickTestRow" style="justify-content:center;flex-wrap:wrap">
+        <button type="button" class="dm-trigger" id="btnQuickFemale">⚡ Quick Test: Nikita (Delhi)</button>
+        <button type="button" class="dm-trigger" id="btnQuickMale">⚡ Quick Test: Ajay (Rajasthan)</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main 3-Column Chat App -->
+  <div class="chat-app hidden" id="chatApp">
+    <!-- Left Sidebar: State Rooms -->
+    <aside class="sidebar-left" id="sidebarLeft">
+      <div class="sidebar-brand">
+        <strong>🇮🇳 BharatChat</strong>
+        <button class="icon-btn mobile-only" id="btnCloseLeft">✖</button>
+      </div>
+
+      <div class="self-card">
+        <div class="self-top">
+          <span class="self-avatar" id="selfAvatar">👨</span>
+          <div>
+            <strong id="selfName">Guest</strong>
+            <div class="self-status" id="selfBadge">Guest (Normal Chat)</div>
+          </div>
+        </div>
+        <button class="verify-cta" id="btnOpenVerify">✓ Verify Email + Voice</button>
+        <div class="inline-row">
+          <button class="small-btn" id="btnOpenFriends" style="flex:1;font-size:11px;padding:6px">🤝 Friends <span id="friendReqBadge" class="mini-count hidden">0</span></button>
+          <button class="small-btn" id="btnGoLive" style="flex:1;font-size:11px;padding:6px;background:#f97316">📹 Go Live</button>
+        </div>
+        <label style="font-size:10px;color:#64748b;display:flex;flex-direction:column;gap:3px">
+          <span>Who can DM me:</span>
+          <select id="dmPrefSelect" style="padding:5px 7px;font-size:11px">
+            <option value="everyone">Everyone (Incl. Guests)</option>
+            <option value="verified">Verified Users Only</option>
+            <option value="friends">Friends Only</option>
+          </select>
+        </label>
+      </div>
+
+      <div class="sidebar-label">MY ACTIVE ROOMS (<span id="joinedRoomsCount">0</span>)</div>
+      <nav class="joined-rooms-list" id="joinedRoomsList"></nav>
+
+      <div class="sidebar-label">SWITCH / JOIN CHAT ROOMS</div>
+      <nav class="rooms-list" id="roomsList"></nav>
+
+      <div class="sidebar-ad-card hidden" id="sidebarAdSlot"></div>
+
+      <div class="sidebar-footer">
+        <button class="admin-open-btn" id="btnOpenAdmin">⚙️ Admin Panel</button>
+        <button class="dm-trigger" id="btnLogout" style="width:100%;margin-top:6px;font-size:11px;min-height:30px">🚪 Logout / Switch Account</button>
+      </div>
+    </aside>
+
+    <!-- Center: Banner Ad + Header + Messages + Composer -->
+    <main class="chat-main">
+      <div class="top-ad-banner" id="topAdBanner">
+        <span class="ad-tag">SPONSORED</span>
+        <span class="ad-copy">Featured Partner Slot</span>
+      </div>
+
+      <div class="room-chat-view" id="roomChatView">
+        <header class="room-header">
+          <div class="room-title-group">
+            <button class="icon-btn mobile-only" id="btnOpenLeft">☰</button>
+            <div>
+              <h2 id="activeRoomName">🇮🇳 All India Lobby</h2>
+              <small id="activeRoomDesc">Pan-India General Chat</small>
+            </div>
+          </div>
+          <div class="header-actions">
+            <button class="icon-btn" id="btnOpenDms" title="Personal 1-on-1 Chats">💬 <span id="dmBadge" class="mini-count hidden">0</span></button>
+            <button class="icon-btn mobile-only" id="btnOpenRight" title="Room Members">👥</button>
+          </div>
+        </header>
+
+        <div class="active-rooms-strip" id="activeRoomsStrip"></div>
+
+        <div class="toast-bar hidden" id="toastBar"></div>
+
+        <section class="messages-stream" id="messagesStream"></section>
+
+        <div class="reply-bar hidden" id="replyBar">
+          <span id="replyText">Replying...</span>
+          <button class="icon-btn" id="btnCancelReply">✖</button>
+        </div>
+
+        <form class="composer" id="composerForm">
+          <label class="media-btn" id="btnImageWrap" title="Send Image (Verified / Admin Toggle)">
+            📷
+            <input type="file" accept="image/*" id="imageInput" />
+          </label>
+          <select id="photoTimerSelect" class="timer-select" title="Disappearing Photo Timer">
+            <option value="0">Normal</option>
+            <option value="15">⏱️ 15s</option>
+            <option value="30">⏱️ 30s</option>
+            <option value="60">⏱️ 1m</option>
+          </select>
+          <button type="button" class="media-btn" id="btnRoomGif" title="Send GIF" style="font-size:11px;font-weight:900">GIF</button>
+          <button type="button" class="media-btn" id="btnVoiceMsg" title="Record Voice Note (Verified / Admin Toggle)">🎤</button>
+          <input type="text" id="msgInput" placeholder="Type a message (no phone numbers or abuse)..." autocomplete="off" maxlength="400" />
+          <button type="submit" class="send-btn">Send</button>
+        </form>
+
+        <div class="bottom-ad-banner hidden" id="bottomAdBanner"></div>
+      </div>
+
+      <!-- Dedicated 1-on-1 Personal Chat Page View (replaces modal!) -->
+      <div class="dm-page-view hidden" id="dmPageView">
+        <header class="room-header">
+          <div class="room-title-group">
+            <button type="button" class="icon-btn" id="btnBackFromDm" title="Back to Chat Room">←</button>
+            <div>
+              <h2 id="dmTitle">💬 1-on-1 Personal Chat</h2>
+              <small id="dmSubtitle">Private end-to-end room session</small>
+            </div>
+          </div>
+          <div class="header-actions">
+            <button type="button" class="small-btn hidden" id="btnDmCam" style="background:#f97316;font-size:11px;padding:6px 10px">📹 Cam</button>
+          </div>
+        </header>
+
+        <div class="active-rooms-strip" id="dmThreadsBar"></div>
+        <section class="messages-stream dm-full-stream" id="dmMessages"></section>
+
+        <form class="composer" id="dmForm">
+          <label class="media-btn" title="Send Disappearing Photo in DM">
+            📷
+            <input type="file" accept="image/*" id="dmImageInput" />
+          </label>
+          <select id="dmTimerSelect" class="timer-select" title="Disappearing Photo Timer">
+            <option value="15">⏱️ 15s</option>
+            <option value="30">⏱️ 30s</option>
+            <option value="60">⏱️ 1m</option>
+            <option value="0">Normal</option>
+          </select>
+          <button type="button" class="media-btn" id="btnDmGif" title="Send GIF" style="font-size:11px;font-weight:900">GIF</button>
+          <input type="text" id="dmInput" placeholder="Send private 1-on-1 message..." autocomplete="off" />
+          <button type="submit" class="send-btn">Send</button>
+        </form>
+      </div>
+
+      <nav class="mobile-bottom-nav" id="mobileBottomNav">
+        <button type="button" class="mob-nav-btn active" id="mobNavChat">
+          <span>💬</span><small>Chat</small>
+        </button>
+        <button type="button" class="mob-nav-btn" id="mobNavRooms">
+          <span>🗺️</span><small>Rooms <em id="mobRoomsBadge">1</em></small>
+        </button>
+        <button type="button" class="mob-nav-btn" id="mobNavMembers">
+          <span>👥</span><small>Members <em id="mobOnlineCount">0</em></small>
+        </button>
+        <button type="button" class="mob-nav-btn" id="mobNavDms">
+          <span>💌</span><small>DMs <em id="mobDmBadge" class="hidden">0</em></small>
+        </button>
+      </nav>
+    </main>
+
+    <!-- Right Sidebar: Side Member List (Whisper + DM) -->
+    <aside class="sidebar-right" id="sidebarRight">
+      <div class="sidebar-brand">
+        <strong>Members (<span id="onlineCount">0</span>)</strong>
+        <button class="icon-btn mobile-only" id="btnCloseRight">✖</button>
+      </div>
+      <div class="users-list" id="usersList"></div>
+    </aside>
+  </div>
+
+  <!-- Whisper Modal -->
+  <div class="modal-backdrop hidden" id="whisperModal">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h3 id="whisperTitle">🤫 Whisper</h3>
+        <button class="icon-btn" id="btnCloseWhisper">✖</button>
+      </div>
+      <p class="modal-sub">Only you and this member will see this highlighted whisper inside the chat room.</p>
+      <form class="inline-row" id="whisperForm">
+        <input type="text" id="whisperInput" placeholder="Type highlighted whisper..." autocomplete="off" />
+        <button type="submit" class="small-btn">Send Whisper</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Email + Voice Verification Modal -->
+  <div class="modal-backdrop hidden" id="verifyModal">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h3>✓ Get Verified (Email + Voice)</h3>
+        <button class="icon-btn" id="btnCloseVerify">✖</button>
+      </div>
+      <p class="modal-sub">Verify both to unlock <strong>Personal DMs</strong>, <strong>Images &amp; Voice Notes</strong>, and the <strong>💎 Verified Lounge</strong>.</p>
+
+      <div class="verify-step">
+        <h4>1. Email Verification <span id="emailStatusTag" class="pill-pending">Pending</span></h4>
+        <div class="inline-row">
+          <input type="email" id="verifyEmailInput" placeholder="your@email.com" />
+          <button class="small-btn" id="btnSendOtp">Send OTP</button>
+        </div>
+        <div class="inline-row hidden" id="otpRow">
+          <input type="text" id="verifyOtpInput" maxlength="6" placeholder="Enter 6-digit OTP" />
+          <button class="small-btn" id="btnCheckOtp">Verify OTP</button>
+        </div>
+        <small id="otpHint" class="hint-text"></small>
+      </div>
+
+      <div class="verify-step">
+        <h4>2. Live Voice Check <span id="voiceStatusTag" class="pill-pending">Pending</span></h4>
+        <p class="challenge-box">Say clearly: <strong id="voicePhraseText">"Hey I am Ajay, Chai 42"</strong></p>
+        <button class="small-btn record-btn" id="btnRecordVoice">🎙️ Click to Record (3.5s)</button>
+        <small id="voiceHint" class="hint-text">Audio is checked for live phrase &amp; pitch, then discarded.</small>
+      </div>
+    </div>
+  </div>
+
+  <!-- GIF Picker Modal -->
+  <div class="modal-backdrop hidden" id="gifPickerModal">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h3>🎞️ Send a GIF</h3>
+        <button class="icon-btn" id="btnCloseGif">✖</button>
+      </div>
+      <input type="text" id="gifSearchInput" placeholder="Search GIFs (hi, lol, love, dance, chai, bro...)" autocomplete="off" />
+      <div class="gif-grid" id="gifGrid"></div>
+    </div>
+  </div>
+
+  <!-- Message-Count Revenue Pop-up Ad Modal -->
+  <div class="modal-backdrop hidden" id="adPopupModal">
+    <div class="modal-box ad-modal-box">
+      <span class="ad-tag">SPONSORED AD</span>
+      <h3>Quick Break!</h3>
+      <p>Your AdSense / Monetag / Adsterra Pop-up Ad renders here every <strong id="adFreqDisplay">12</strong> messages.</p>
+      <button class="primary-btn" id="btnCloseAdPopup" disabled>Close Ad (3s)</button>
+    </div>
+  </div>
+
+  <!-- Admin Panel Modal -->
+  <div class="modal-backdrop hidden" id="adminModal">
+    <div class="modal-box admin-box">
+      <div class="modal-head">
+        <h3>⚙️ Admin Control Panel</h3>
+        <button class="icon-btn" id="btnCloseAdmin">✖</button>
+      </div>
+
+      <div id="adminLoginBox">
+        <p class="modal-sub">Enter your Admin Passcode to manage rooms, members, and ad settings:</p>
+        <div class="inline-row">
+          <input type="password" id="adminPassInput" placeholder="Admin Passcode" autocomplete="off" />
+          <button class="small-btn" id="btnAdminLogin">Unlock</button>
+        </div>
+      </div>
+
+      <div id="adminControlsBox" class="hidden">
+        <div class="inline-row" id="adminTabsBar" style="gap:6px;flex-wrap:wrap;margin-bottom:8px">
+          <button type="button" class="primary-btn admin-tab-btn" data-admin-tab="safety" style="flex:1;padding:7px 8px;font-size:11px">🎛️ Site &amp; Safety</button>
+          <button type="button" class="dm-trigger admin-tab-btn" data-admin-tab="users" style="flex:1;padding:7px 8px;font-size:11px">👥 Users</button>
+          <button type="button" class="dm-trigger admin-tab-btn" data-admin-tab="rooms" style="flex:1;padding:7px 8px;font-size:11px">🗺️ Rooms &amp; Bots</button>
+          <button type="button" class="dm-trigger admin-tab-btn" data-admin-tab="ads" style="flex:1;padding:7px 8px;font-size:11px">💰 Ads &amp; Reports</button>
+        </div>
+
+        <div class="admin-tab-pane" data-admin-pane="safety">
+          <div class="admin-section" style="border-color:#fca5a5;background:#fef2f2">
+            <h4 style="color:#b91c1c">🚨 Master Site Control</h4>
+            <label class="toggle-row"><span><strong>Site Under Maintenance (Down Site)</strong></span><input type="checkbox" id="togMaintenanceMode" /></label>
+            <label style="font-size:11px;display:flex;flex-direction:column;gap:4px">
+              <span>Maintenance Notice for Users:</span>
+              <input type="text" id="adminMaintenanceMsg" placeholder="BharatChat is under maintenance..." />
+            </label>
+            <div class="inline-row" style="justify-content:space-between">
+              <button type="button" class="small-btn" id="btnClearAllHistory" style="background:#dc2626;font-size:11px">🧹 Clear All Room Chats</button>
+              <label class="inline-row" style="font-size:11px"><span>Slow Mode (sec):</span><input type="number" id="numSlowModeSec" min="1" max="30" style="width:58px" /></label>
+            </div>
+          </div>
+
+          <div class="admin-section">
+            <h4>🎛️ Live Permissions &amp; Safety Toggles</h4>
+            <label class="toggle-row"><span>Only Verified Users Can Send Personal DMs</span><input type="checkbox" id="togVerifiedDM" /></label>
+            <label class="toggle-row"><span>Enable Guest Accounts</span><input type="checkbox" id="togGuests" /></label>
+            <label class="toggle-row"><span>Enable 💎 Verified Lounge</span><input type="checkbox" id="togLounge" /></label>
+            <label class="toggle-row"><span>Enable Live Cam Calls (Verified)</span><input type="checkbox" id="togLiveCam" /></label>
+            <label class="toggle-row"><span>Show Dummy Members</span><input type="checkbox" id="togDummy" /></label>
+            <label class="toggle-row"><span>Block Mobile Numbers in Chat</span><input type="checkbox" id="togPhoneBlock" /></label>
+            <label class="toggle-row"><span>Block Instagram / Social IDs (@handle, insta, snap)</span><input type="checkbox" id="togSocialBlock" /></label>
+            <label class="toggle-row"><span>Abuse &amp; Dynamic Blocked Words Filter</span><input type="checkbox" id="togProfanity" /></label>
+            <label style="font-size:12px;display:flex;flex-direction:column;gap:4px">
+              <span>Dynamic Blocked Words / Phrases (comma-separated):</span>
+              <textarea id="adminBlockedWords" rows="2" style="width:100%;padding:8px;border-radius:8px;border:1px solid #cbd5e1;font-size:12px"></textarea>
+            </label>
+            <label class="toggle-row">
+              <span>Images in Rooms</span>
+              <select id="selImages"><option value="verified">Verified Only</option><option value="all">All Users</option><option value="off">Off</option></select>
+            </label>
+            <label class="toggle-row">
+              <span>Voice Notes in Rooms</span>
+              <select id="selVoice"><option value="verified">Verified Only</option><option value="all">All Users</option><option value="off">Off</option></select>
+            </label>
+          </div>
+        </div>
+
+        <div class="admin-tab-pane hidden" data-admin-pane="users">
+          <div class="admin-section">
+            <h4>👥 Users &amp; Safety Inspector (Guests / Verified / Age / Location)</h4>
+            <div class="inline-row" style="justify-content:space-between;flex-wrap:wrap">
+              <select id="adminUsersFilter" style="flex:1;min-width:140px">
+                <option value="all">All Online Users</option>
+                <option value="verified">Online Verified Only</option>
+                <option value="guests">Online Guests Only</option>
+                <option value="registered">All Registered Accounts</option>
+              </select>
+              <button type="button" class="small-btn" id="btnRefreshAdminUsers">↻ Refresh</button>
+            </div>
+            <div class="reports-list" id="adminUsersList"></div>
+          </div>
+          <div class="admin-section">
+            <h4>🚫 Banned Emails (<span id="bannedCount">0</span>)</h4>
+            <div class="reports-list" id="bannedList"></div>
+          </div>
+        </div>
+
+        <div class="admin-tab-pane hidden" data-admin-pane="rooms">
+          <div class="admin-section">
+            <h4>🗺️ Manage Chat Rooms (Add / Rename / Delete)</h4>
+            <div class="editor-list" id="adminRoomsEditor"></div>
+            <button type="button" class="dm-trigger" id="btnAddRoom" style="width:100%;font-size:12px">+ Add New Chat Room</button>
+          </div>
+          <div class="admin-section">
+            <h4>🤖 Manage Dummy Members</h4>
+            <div class="editor-list" id="adminDummyEditor"></div>
+            <button type="button" class="dm-trigger" id="btnAddDummy" style="width:100%;font-size:12px">+ Add Dummy Member</button>
+          </div>
+        </div>
+
+        <div class="admin-tab-pane hidden" data-admin-pane="ads">
+          <div class="admin-section">
+            <h4>💰 Dynamic Ad Placements</h4>
+            <label class="toggle-row">
+              <span>Pop-up Ad Every N Messages</span>
+              <div class="inline-row"><input type="checkbox" id="togAdPopup" /><input type="number" id="numAdFreq" min="5" max="50" style="width:64px" /></div>
+            </label>
+            <div class="editor-list" id="adminAdsEditor"></div>
+            <button type="button" class="dm-trigger" id="btnAddAdSlot" style="width:100%;font-size:12px">+ Add Custom Ad Placement</button>
+          </div>
+          <div class="admin-section">
+            <h4>📢 Global Announcement</h4>
+            <div class="inline-row">
+              <input type="text" id="adminAnnounceInput" placeholder="Send banner message to all rooms..." />
+              <button class="small-btn" id="btnAdminAnnounce">Broadcast</button>
+            </div>
+          </div>
+          <div class="admin-section">
+            <h4>🚩 Reported Messages (<span id="reportsCount">0</span>)</h4>
+            <div class="reports-list" id="reportsList"></div>
+          </div>
+        </div>
+
+        <button class="primary-btn" id="btnSaveAdminAll" style="width:100%;margin-top:8px">Save &amp; Apply All Live ⚡</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Friends & Requests Modal -->
+  <div class="modal-backdrop hidden" id="friendsModal">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h3>🤝 Friends &amp; Requests</h3>
+        <button class="icon-btn" id="btnCloseFriends">✖</button>
+      </div>
+      <div class="admin-section">
+        <h4>📩 Incoming Friend Requests (<span id="reqCount">0</span>)</h4>
+        <div class="reports-list" id="friendRequestsList"></div>
+      </div>
+      <div class="admin-section">
+        <h4>🟢 My Friends (<span id="friendsCount">0</span>)</h4>
+        <div class="reports-list" id="friendsList"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Live Cam & Voice Call Modal -->
+  <div class="modal-backdrop hidden" id="camModal">
+    <div class="modal-box admin-box">
+      <div class="modal-head">
+        <h3 id="camTitle">📹 Live Cam &amp; Voice Call</h3>
+        <button class="icon-btn" id="btnEndCam">📞 End</button>
+      </div>
+      <div id="camIncomingBox" class="admin-section hidden">
+        <p id="camIncomingText">Incoming call...</p>
+        <div class="inline-row">
+          <button class="primary-btn" id="btnAcceptCam" style="flex:1">Accept Cam &amp; Voice ✓</button>
+          <button class="small-btn" id="btnDeclineCam" style="background:#dc2626">Decline ✖</button>
+        </div>
+      </div>
+      <div class="cam-grid" id="camVideoGrid">
+        <video id="remoteVideo" autoplay playsinline class="cam-video"></video>
+        <video id="localVideo" autoplay muted playsinline class="cam-video local"></video>
+      </div>
+    </div>
+  </div>
+
+  <!-- Disappearing Photo Privacy Viewer Modal -->
+  <div class="modal-backdrop hidden" id="snapViewerModal">
+    <div class="modal-box snap-box" id="snapViewerBox">
+      <div class="modal-head">
+        <h3 id="snapViewerTitle">🔥 Disappearing Photo</h3>
+        <span class="snap-countdown" id="snapCountdown">15s</span>
+        <button class="icon-btn" id="btnCloseSnap">✖</button>
+      </div>
+      <div class="snap-stage" id="snapStage">
+        <img id="snapViewerImg" alt="Protected Photo" draggable="false" />
+        <div class="snap-watermark" id="snapWatermark"></div>
+        <div class="snap-blur-shield hidden" id="snapBlurShield">
+          🔒 Hidden for Privacy (Return focus to view)
+        </div>
+      </div>
+      <div class="inline-row" style="justify-content:space-between">
+        <small class="hint-text">Protected view: right-click, drag, and print disabled.</small>
+        <button type="button" class="whisper-trigger" id="btnSimScreenshot">📸 Test Screenshot Alert</button>
+      </div>
+      <small id="snapAlertToast" class="hint-text hidden" style="background:#fef3c7;color:#b45309;padding:6px 10px;border-radius:8px;font-weight:800"></small>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>

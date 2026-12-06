@@ -1,0 +1,7 @@
+.env
+.env.*
+!.env.example
+users-db.json
+admin-state.json
+node_modules/
+.DS_Store
