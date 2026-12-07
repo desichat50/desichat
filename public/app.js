@@ -519,42 +519,50 @@
     document.getElementById("btnVoiceMsg").classList.toggle("locked", !voiceAllowed);
   }
 
+  function mountAdSlot(el, ad, fallbackRenderer) {
+    if (!el) return;
+    if (!ad) {
+      el.classList.add("hidden");
+      return;
+    }
+    el.classList.remove("hidden");
+    if (ad.html && ad.html.trim()) {
+      el.innerHTML = "";
+      const iframe = document.createElement("iframe");
+      iframe.sandbox = "allow-scripts allow-popups allow-top-navigation-by-user-activation allow-same-origin";
+      iframe.scrolling = "no";
+      iframe.style.cssText = "border:none;width:320px;height:50px;max-width:100%;overflow:hidden;display:block;background:transparent";
+      iframe.srcdoc = `<!doctype html><html><body style="margin:0;padding:0;display:flex;justify-content:center;align-items:center;overflow:hidden;">${ad.html}</body></html>`;
+      el.appendChild(iframe);
+      return;
+    }
+    fallbackRenderer(el, ad);
+  }
+
+  let socialBarInjected = false;
   function renderAdPlacements() {
+    if (settings.adSocialBarEnabled && settings.adSocialBarSrc && !socialBarInjected) {
+      socialBarInjected = true;
+      const sc = document.createElement("script");
+      sc.setAttribute("data-cfasync", "false");
+      sc.src = settings.adSocialBarSrc;
+      document.body.appendChild(sc);
+    }
+
     const ads = Array.isArray(settings.adPlacements) ? settings.adPlacements : [];
     const bySlot = (slot) => ads.find((a) => a.slot === slot && a.enabled);
 
-    const topEl = document.getElementById("topAdBanner");
-    const topAd = bySlot("top");
-    if (topEl) {
-      if (topAd) {
-        topEl.classList.remove("hidden");
-        topEl.innerHTML = `<span class="ad-tag">${escapeHtml(topAd.label || "SPONSORED")}</span><span class="ad-copy">${escapeHtml(topAd.copy || topAd.title || "Featured Partner")}</span>${topAd.link ? `<a href="${escapeHtml(topAd.link)}" target="_blank" rel="noopener noreferrer" style="font-size:11px;font-weight:700;color:#0284c7">Visit ↗</a>` : ""}`;
-      } else {
-        topEl.classList.add("hidden");
-      }
-    }
+    mountAdSlot(document.getElementById("topAdBanner"), bySlot("top"), (el, ad) => {
+      el.innerHTML = `<span class="ad-tag">${escapeHtml(ad.label || "SPONSORED")}</span><span class="ad-copy">${escapeHtml(ad.copy || ad.title || "Featured Partner")}</span>${ad.link ? `<a href="${escapeHtml(ad.link)}" target="_blank" rel="noopener noreferrer" style="font-size:11px;font-weight:700;color:#0284c7">Visit ↗</a>` : ""}`;
+    });
 
-    const sideEl = document.getElementById("sidebarAdSlot");
-    const sideAd = bySlot("sidebar");
-    if (sideEl) {
-      if (sideAd) {
-        sideEl.classList.remove("hidden");
-        sideEl.innerHTML = `<div><span class="ad-tag">${escapeHtml(sideAd.label || "PARTNER")}</span> <strong>${escapeHtml(sideAd.title || "")}</strong></div><div>${escapeHtml(sideAd.copy || "")}</div>${sideAd.link ? `<a href="${escapeHtml(sideAd.link)}" target="_blank" rel="noopener noreferrer" style="color:#0284c7;font-weight:700">Learn more ↗</a>` : ""}`;
-      } else {
-        sideEl.classList.add("hidden");
-      }
-    }
+    mountAdSlot(document.getElementById("sidebarAdSlot"), bySlot("sidebar"), (el, ad) => {
+      el.innerHTML = `<div><span class="ad-tag">${escapeHtml(ad.label || "PARTNER")}</span> <strong>${escapeHtml(ad.title || "")}</strong></div><div>${escapeHtml(ad.copy || "")}</div>${ad.link ? `<a href="${escapeHtml(ad.link)}" target="_blank" rel="noopener noreferrer" style="color:#0284c7;font-weight:700">Learn more ↗</a>` : ""}`;
+    });
 
-    const botEl = document.getElementById("bottomAdBanner");
-    const botAd = bySlot("bottom");
-    if (botEl) {
-      if (botAd) {
-        botEl.classList.remove("hidden");
-        botEl.innerHTML = `<span class="ad-tag">${escapeHtml(botAd.label || "AD")}</span><span>${escapeHtml(botAd.copy || botAd.title || "")}</span>${botAd.link ? `<a href="${escapeHtml(botAd.link)}" target="_blank" rel="noopener noreferrer" style="color:#0284c7;font-weight:700">Open ↗</a>` : ""}`;
-      } else {
-        botEl.classList.add("hidden");
-      }
-    }
+    mountAdSlot(document.getElementById("bottomAdBanner"), bySlot("bottom"), (el, ad) => {
+      el.innerHTML = `<span class="ad-tag">${escapeHtml(ad.label || "AD")}</span><span>${escapeHtml(ad.copy || ad.title || "")}</span>${ad.link ? `<a href="${escapeHtml(ad.link)}" target="_blank" rel="noopener noreferrer" style="color:#0284c7;font-weight:700">Open ↗</a>` : ""}`;
+    });
   }
 
   function renderRooms() {

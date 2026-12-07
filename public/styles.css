@@ -378,7 +378,7 @@ input:focus, select:focus { border-color: var(--emerald); }
 }
 
 .top-ad-banner {
-  height: 40px;
+  min-height: 50px;
   min-width: 0;
   width: 100%;
   background: #ffffff;
@@ -387,10 +387,11 @@ input:focus, select:focus { border-color: var(--emerald); }
   align-items: center;
   justify-content: center;
   gap: 8px;
-  padding: 0 10px;
+  padding: 2px 6px;
   font-size: 11px;
   color: #475569;
   overflow: hidden;
+  flex-shrink: 0;
 }
 
 .ad-copy {

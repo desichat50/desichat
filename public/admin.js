@@ -174,6 +174,7 @@
           <input type="text" data-ad-copy="${idx}" value="${escapeHtml(ad.copy || "")}" placeholder="Ad copy / headline..." style="flex:1;font-size:11px;padding:5px" />
           <input type="url" data-ad-link="${idx}" value="${escapeHtml(ad.link || "")}" placeholder="https://target-link..." style="flex:1;font-size:11px;padding:5px" />
         </div>
+        <textarea data-ad-html="${idx}" rows="2" placeholder="Optional: Paste Adsterra/ExoClick <script>...</script> tag" style="width:100%;margin-top:4px;padding:5px;border-radius:8px;border:1px solid #cbd5e1;font-size:11px">${escapeHtml(ad.html || "")}</textarea>
       `;
       ed.appendChild(card);
     });
@@ -280,6 +281,8 @@
     document.getElementById("selVoice").value = s.allowVoiceNotesInRooms;
     document.getElementById("togAdPopup").checked = s.adPopupEnabled;
     document.getElementById("numAdFreq").value = s.adPopupEveryNMessages;
+    document.getElementById("togSocialBarAd").checked = s.adSocialBarEnabled !== false;
+    document.getElementById("adminSocialBarSrc").value = s.adSocialBarSrc || "";
 
     renderAdminRoomsEditor();
     renderAdminDummyEditor();
@@ -367,6 +370,8 @@
       allowVoiceNotesInRooms: document.getElementById("selVoice").value,
       adPopupEnabled: document.getElementById("togAdPopup").checked,
       adPopupEveryNMessages: Math.max(5, Number(document.getElementById("numAdFreq").value || 12)),
+      adSocialBarEnabled: document.getElementById("togSocialBarAd").checked,
+      adSocialBarSrc: document.getElementById("adminSocialBarSrc").value.trim(),
       adPlacements: adminAdsCache.map((ad, idx) => ({
         ...ad,
         enabled: document.querySelector(`[data-ad-enabled="${idx}"]`)?.checked ?? ad.enabled,
@@ -374,6 +379,7 @@
         label: document.querySelector(`[data-ad-label="${idx}"]`)?.value.trim() || "SPONSORED",
         copy: document.querySelector(`[data-ad-copy="${idx}"]`)?.value.trim() || "",
         link: document.querySelector(`[data-ad-link="${idx}"]`)?.value.trim() || "",
+        html: document.querySelector(`[data-ad-html="${idx}"]`)?.value.trim() || "",
       })),
     };
 
