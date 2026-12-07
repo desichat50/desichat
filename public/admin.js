@@ -329,6 +329,26 @@
   };
   document.getElementById("btnClearAllHistory").onclick = () => adminAction("clear_history", "all");
 
+  document.getElementById("btnChangeAdminPass").onclick = async () => {
+    const p1 = document.getElementById("newAdminPassInput").value.trim();
+    const p2 = document.getElementById("confirmAdminPassInput").value.trim();
+    const hint = document.getElementById("adminPassHint");
+    hint.textContent = "";
+    if (p1.length < 6) return (hint.textContent = "Password must be at least 6 characters.");
+    if (p1 !== p2) return (hint.textContent = "Passwords do not match.");
+    const res = await fetch("/api/admin/change-password", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ passcode: adminPasscode, newPasscode: p1 }),
+    }).then((r) => r.json());
+    if (!res.ok) return (hint.textContent = res.error || "Failed to update password.");
+    adminPasscode = p1;
+    document.getElementById("newAdminPassInput").value = "";
+    document.getElementById("confirmAdminPassInput").value = "";
+    hint.textContent = "✅ Admin password updated! Use your new password next time you log in.";
+    showToast("🔐 Admin password updated!");
+  };
+
   document.getElementById("btnSaveAdminAll").onclick = async () => {
     const nextSettings = {
       maintenanceMode: document.getElementById("togMaintenanceMode").checked,

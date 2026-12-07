@@ -50,6 +50,16 @@
         </div>
 
         <div class="admin-section">
+          <h4>🔐 Change Admin Password</h4>
+          <div class="inline-row">
+            <input type="password" id="newAdminPassInput" placeholder="New password (min 6 chars)" autocomplete="new-password" />
+            <input type="password" id="confirmAdminPassInput" placeholder="Confirm password" autocomplete="new-password" />
+            <button type="button" class="small-btn" id="btnChangeAdminPass">Update</button>
+          </div>
+          <small id="adminPassHint" class="hint-text"></small>
+        </div>
+
+        <div class="admin-section">
           <h4>🎛️ Live Permissions &amp; Safety Toggles</h4>
           <label class="toggle-row"><span>Only Verified Users Can Send Personal DMs</span><input type="checkbox" id="togVerifiedDM" /></label>
           <label class="toggle-row"><span>Enable Guest Accounts</span><input type="checkbox" id="togGuests" /></label>

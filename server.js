@@ -607,7 +607,8 @@ const server = http.createServer(async (req, res) => {
   if (req.method === "POST" && urlPath === "/api/admin/login") {
     try {
       const { passcode } = await readJsonBody(req);
-      if (passcode !== ADMIN_PASSCODE) return sendJson(res, 401, { ok: false, error: "Invalid Admin Passcode" });
+      const activePass = persisted.settings?.adminPasscode || ADMIN_PASSCODE;
+      if (passcode !== activePass) return sendJson(res, 401, { ok: false, error: "Invalid Admin Passcode" });
       return sendJson(res, 200, {
         ok: true,
         settings: persisted.settings,
@@ -622,10 +623,26 @@ const server = http.createServer(async (req, res) => {
     }
   }
 
+  if (req.method === "POST" && urlPath === "/api/admin/change-password") {
+    try {
+      const { passcode, newPasscode } = await readJsonBody(req);
+      const activePass = persisted.settings?.adminPasscode || ADMIN_PASSCODE;
+      if (passcode !== activePass) return sendJson(res, 401, { ok: false, error: "Unauthorized" });
+      const nextPass = String(newPasscode || "").trim();
+      if (nextPass.length < 6) return sendJson(res, 400, { ok: false, error: "Password must be at least 6 characters." });
+      persisted.settings = { ...(persisted.settings || {}), adminPasscode: nextPass };
+      savePersisted();
+      return sendJson(res, 200, { ok: true });
+    } catch (err) {
+      return sendJson(res, 400, { ok: false, error: err.message });
+    }
+  }
+
   if (req.method === "POST" && urlPath === "/api/admin/users") {
     try {
       const { passcode } = await readJsonBody(req);
-      if (passcode !== ADMIN_PASSCODE) return sendJson(res, 401, { ok: false, error: "Unauthorized" });
+      const activePass = persisted.settings?.adminPasscode || ADMIN_PASSCODE;
+      if (passcode !== activePass) return sendJson(res, 401, { ok: false, error: "Unauthorized" });
       return sendJson(res, 200, { ok: true, ...getAdminUsersSnapshot(), bannedEmails: persisted.bannedEmails });
     } catch (err) {
       return sendJson(res, 400, { ok: false, error: err.message });
@@ -635,9 +652,14 @@ const server = http.createServer(async (req, res) => {
   if (req.method === "POST" && urlPath === "/api/admin/update") {
     try {
       const { passcode, settings, rooms, dummyMembers } = await readJsonBody(req);
-      if (passcode !== ADMIN_PASSCODE) return sendJson(res, 401, { ok: false, error: "Unauthorized" });
+      const activePass = persisted.settings?.adminPasscode || ADMIN_PASSCODE;
+      if (passcode !== activePass) return sendJson(res, 401, { ok: false, error: "Unauthorized" });
 
-      if (settings) persisted.settings = { ...persisted.settings, ...settings };
+      if (settings) {
+        const keptPass = persisted.settings?.adminPasscode;
+        persisted.settings = { ...persisted.settings, ...settings };
+        if (keptPass) persisted.settings.adminPasscode = keptPass;
+      }
       if (Array.isArray(rooms)) {
         persisted.rooms = rooms.map((r) => ({
           id: String(r.id).trim().toLowerCase().replace(/[^a-z0-9-_]/g, "-") || `room-${Date.now()}`,
@@ -674,7 +696,8 @@ const server = http.createServer(async (req, res) => {
   if (req.method === "POST" && urlPath === "/api/admin/action") {
     try {
       const { passcode, action, targetId, email, message } = await readJsonBody(req);
-      if (passcode !== ADMIN_PASSCODE) return sendJson(res, 401, { ok: false, error: "Unauthorized" });
+      const activePass = persisted.settings?.adminPasscode || ADMIN_PASSCODE;
+      if (passcode !== activePass) return sendJson(res, 401, { ok: false, error: "Unauthorized" });
 
       if (action === "announce" && message) {
         broadcastAll({ type: "system_announce", text: String(message).slice(0, 240) });

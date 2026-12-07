@@ -154,6 +154,7 @@ module.exports = async (req, res) => {
   const { persisted, usersDb } = await db.loadInitialData({ DEFAULT_SETTINGS, DEFAULT_ROOMS, DEFAULT_DUMMY_MEMBERS });
 
   if (req.method === "GET" && urlPath === "/api/public/status") {
+    const { adminPasscode: _ap, ...safeSettings } = persisted.settings || {};
     return sendJson(res, 200, {
       ok: true,
       mode: "vercel-supabase",
@@ -161,7 +162,7 @@ module.exports = async (req, res) => {
       maintenanceMessage: persisted.settings.maintenanceMessage || DEFAULT_SETTINGS.maintenanceMessage,
       rooms: persisted.rooms.filter((r) => !r.verifiedOnly),
       allRooms: persisted.rooms,
-      settings: persisted.settings,
+      settings: safeSettings,
       dummyMembers: persisted.dummyMembers,
       supabaseUrl: SUPABASE_URL,
       supabasePublishableKey: SUPABASE_PUBLISHABLE_KEY,
@@ -292,8 +293,11 @@ module.exports = async (req, res) => {
     return sendJson(res, 200, { ok: true });
   }
 
+  const activeAdminPass = (persisted.settings && persisted.settings.adminPasscode) || ADMIN_PASSCODE;
+
   if (req.method === "POST" && urlPath === "/api/admin/login") {
-    if (body.passcode !== ADMIN_PASSCODE) return sendJson(res, 401, { ok: false, error: "Invalid Admin Passcode" });
+    if (body.passcode !== activeAdminPass) return sendJson(res, 401, { ok: false, error: "Invalid Admin Passcode" });
+    const { adminPasscode: _ap, ...safeSettings } = persisted.settings || {};
     const registeredUsers = Object.values(usersDb).map((prof) => ({
       ...publicProfile(prof),
       banned: persisted.bannedEmails.includes(prof.email),
@@ -301,7 +305,7 @@ module.exports = async (req, res) => {
     }));
     return sendJson(res, 200, {
       ok: true,
-      settings: persisted.settings,
+      settings: safeSettings,
       rooms: persisted.rooms,
       dummyMembers: persisted.dummyMembers,
       bannedEmails: persisted.bannedEmails,
@@ -311,8 +315,17 @@ module.exports = async (req, res) => {
     });
   }
 
+  if (req.method === "POST" && urlPath === "/api/admin/change-password") {
+    if (body.passcode !== activeAdminPass) return sendJson(res, 401, { ok: false, error: "Unauthorized" });
+    const nextPass = String(body.newPasscode || "").trim();
+    if (nextPass.length < 6) return sendJson(res, 400, { ok: false, error: "Password must be at least 6 characters." });
+    persisted.settings = { ...(persisted.settings || {}), adminPasscode: nextPass };
+    await db.savePersisted(persisted);
+    return sendJson(res, 200, { ok: true });
+  }
+
   if (req.method === "POST" && urlPath === "/api/admin/users") {
-    if (body.passcode !== ADMIN_PASSCODE) return sendJson(res, 401, { ok: false, error: "Unauthorized" });
+    if (body.passcode !== activeAdminPass) return sendJson(res, 401, { ok: false, error: "Unauthorized" });
     const registeredUsers = Object.values(usersDb).map((prof) => ({
       ...publicProfile(prof),
       banned: persisted.bannedEmails.includes(prof.email),
@@ -322,8 +335,12 @@ module.exports = async (req, res) => {
   }
 
   if (req.method === "POST" && urlPath === "/api/admin/update") {
-    if (body.passcode !== ADMIN_PASSCODE) return sendJson(res, 401, { ok: false, error: "Unauthorized" });
-    if (body.settings) persisted.settings = { ...persisted.settings, ...body.settings };
+    if (body.passcode !== activeAdminPass) return sendJson(res, 401, { ok: false, error: "Unauthorized" });
+    if (body.settings) {
+      const keptPass = persisted.settings?.adminPasscode;
+      persisted.settings = { ...persisted.settings, ...body.settings };
+      if (keptPass) persisted.settings.adminPasscode = keptPass;
+    }
     if (Array.isArray(body.rooms)) {
       persisted.rooms = body.rooms.map((r) => ({
         id: String(r.id).trim().toLowerCase().replace(/[^a-z0-9-_]/g, "-") || `room-${Date.now()}`,
@@ -348,7 +365,7 @@ module.exports = async (req, res) => {
   }
 
   if (req.method === "POST" && urlPath === "/api/admin/action") {
-    if (body.passcode !== ADMIN_PASSCODE) return sendJson(res, 401, { ok: false, error: "Unauthorized" });
+    if (body.passcode !== activeAdminPass) return sendJson(res, 401, { ok: false, error: "Unauthorized" });
     if (body.action === "unban_email" && body.email) {
       persisted.bannedEmails = persisted.bannedEmails.filter((e) => e !== String(body.email).toLowerCase());
       await db.savePersisted(persisted);
