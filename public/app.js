@@ -1541,7 +1541,8 @@
     return bestOffset > 0 ? sampleRate / bestOffset : 0;
   }
 
-  // Admin Panel
+  // Admin Panel now lives at standalone /admin page
+  if (document.getElementById("adminModal")) {
   document.getElementById("btnOpenAdmin").onclick = () => {
     closeDrawers();
     document.getElementById("adminModal").classList.remove("hidden");
@@ -1975,6 +1976,7 @@
     adminAction("announce", null, inp.value.trim());
     inp.value = "";
   };
+  }
 
   document.getElementById("btnCloseAdPopup").onclick = () => document.getElementById("adPopupModal").classList.add("hidden");
   document.getElementById("btnJoinChat").onclick = connectAndJoin;

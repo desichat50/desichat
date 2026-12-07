@@ -736,7 +736,7 @@ const server = http.createServer(async (req, res) => {
     }
   }
 
-  let safePath = urlPath === "/" ? "/index.html" : urlPath;
+  let safePath = urlPath === "/" ? "/index.html" : urlPath === "/admin" ? "/admin.html" : urlPath;
   const fullPath = path.join(PUBLIC_DIR, path.normalize(safePath));
   if (!fullPath.startsWith(PUBLIC_DIR)) {
     res.writeHead(403);

@@ -16,7 +16,6 @@
       <div class="join-badge" style="background:#fef3c7;color:#b45309;align-self:center">🛠️ MAINTENANCE MODE</div>
       <h2 style="color:#0f172a">We'll Be Right Back!</h2>
       <p id="maintenanceMsgText">BharatChat is currently under scheduled maintenance. We will be back shortly!</p>
-      <button type="button" class="dm-trigger" id="btnMaintenanceAdmin" style="align-self:center;font-size:11px">⚙️ Admin Unlock</button>
     </div>
   </div>
 
@@ -196,8 +195,7 @@
       <div class="sidebar-ad-card hidden" id="sidebarAdSlot"></div>
 
       <div class="sidebar-footer">
-        <button class="admin-open-btn" id="btnOpenAdmin">⚙️ Admin Panel</button>
-        <button class="dm-trigger" id="btnLogout" style="width:100%;margin-top:6px;font-size:11px;min-height:30px">🚪 Logout / Switch Account</button>
+        <button class="dm-trigger" id="btnLogout" style="width:100%;font-size:11px;min-height:32px">🚪 Logout</button>
       </div>
     </aside>
 
@@ -380,130 +378,6 @@
       <h3>Quick Break!</h3>
       <p>Your AdSense / Monetag / Adsterra Pop-up Ad renders here every <strong id="adFreqDisplay">12</strong> messages.</p>
       <button class="primary-btn" id="btnCloseAdPopup" disabled>Close Ad (3s)</button>
-    </div>
-  </div>
-
-  <!-- Admin Panel Modal -->
-  <div class="modal-backdrop hidden" id="adminModal">
-    <div class="modal-box admin-box">
-      <div class="modal-head">
-        <h3>⚙️ Admin Control Panel</h3>
-        <button class="icon-btn" id="btnCloseAdmin">✖</button>
-      </div>
-
-      <div id="adminLoginBox">
-        <p class="modal-sub">Enter your Admin Passcode to manage rooms, members, and ad settings:</p>
-        <div class="inline-row">
-          <input type="password" id="adminPassInput" placeholder="Admin Passcode" autocomplete="off" />
-          <button class="small-btn" id="btnAdminLogin">Unlock</button>
-        </div>
-      </div>
-
-      <div id="adminControlsBox" class="hidden">
-        <div class="inline-row" id="adminTabsBar" style="gap:6px;flex-wrap:wrap;margin-bottom:8px">
-          <button type="button" class="primary-btn admin-tab-btn" data-admin-tab="safety" style="flex:1;padding:7px 8px;font-size:11px">🎛️ Site &amp; Safety</button>
-          <button type="button" class="dm-trigger admin-tab-btn" data-admin-tab="users" style="flex:1;padding:7px 8px;font-size:11px">👥 Users</button>
-          <button type="button" class="dm-trigger admin-tab-btn" data-admin-tab="rooms" style="flex:1;padding:7px 8px;font-size:11px">🗺️ Rooms &amp; Bots</button>
-          <button type="button" class="dm-trigger admin-tab-btn" data-admin-tab="ads" style="flex:1;padding:7px 8px;font-size:11px">💰 Ads &amp; Reports</button>
-        </div>
-
-        <div class="admin-tab-pane" data-admin-pane="safety">
-          <div class="admin-section" style="border-color:#fca5a5;background:#fef2f2">
-            <h4 style="color:#b91c1c">🚨 Master Site Control</h4>
-            <label class="toggle-row"><span><strong>Site Under Maintenance (Down Site)</strong></span><input type="checkbox" id="togMaintenanceMode" /></label>
-            <label style="font-size:11px;display:flex;flex-direction:column;gap:4px">
-              <span>Maintenance Notice for Users:</span>
-              <input type="text" id="adminMaintenanceMsg" placeholder="BharatChat is under maintenance..." />
-            </label>
-            <div class="inline-row" style="justify-content:space-between">
-              <button type="button" class="small-btn" id="btnClearAllHistory" style="background:#dc2626;font-size:11px">🧹 Clear All Room Chats</button>
-              <label class="inline-row" style="font-size:11px"><span>Slow Mode (sec):</span><input type="number" id="numSlowModeSec" min="1" max="30" style="width:58px" /></label>
-            </div>
-          </div>
-
-          <div class="admin-section">
-            <h4>🎛️ Live Permissions &amp; Safety Toggles</h4>
-            <label class="toggle-row"><span>Only Verified Users Can Send Personal DMs</span><input type="checkbox" id="togVerifiedDM" /></label>
-            <label class="toggle-row"><span>Enable Guest Accounts</span><input type="checkbox" id="togGuests" /></label>
-            <label class="toggle-row"><span>Enable 💎 Verified Lounge</span><input type="checkbox" id="togLounge" /></label>
-            <label class="toggle-row"><span>Enable Live Cam Calls (Verified)</span><input type="checkbox" id="togLiveCam" /></label>
-            <label class="toggle-row"><span>Show Dummy Members</span><input type="checkbox" id="togDummy" /></label>
-            <label class="toggle-row"><span>Block Mobile Numbers in Chat</span><input type="checkbox" id="togPhoneBlock" /></label>
-            <label class="toggle-row"><span>Block Instagram / Social IDs (@handle, insta, snap)</span><input type="checkbox" id="togSocialBlock" /></label>
-            <label class="toggle-row"><span>Abuse &amp; Dynamic Blocked Words Filter</span><input type="checkbox" id="togProfanity" /></label>
-            <label style="font-size:12px;display:flex;flex-direction:column;gap:4px">
-              <span>Dynamic Blocked Words / Phrases (comma-separated):</span>
-              <textarea id="adminBlockedWords" rows="2" style="width:100%;padding:8px;border-radius:8px;border:1px solid #cbd5e1;font-size:12px"></textarea>
-            </label>
-            <label class="toggle-row">
-              <span>Images in Rooms</span>
-              <select id="selImages"><option value="verified">Verified Only</option><option value="all">All Users</option><option value="off">Off</option></select>
-            </label>
-            <label class="toggle-row">
-              <span>Voice Notes in Rooms</span>
-              <select id="selVoice"><option value="verified">Verified Only</option><option value="all">All Users</option><option value="off">Off</option></select>
-            </label>
-          </div>
-        </div>
-
-        <div class="admin-tab-pane hidden" data-admin-pane="users">
-          <div class="admin-section">
-            <h4>👥 Users &amp; Safety Inspector (Guests / Verified / Age / Location)</h4>
-            <div class="inline-row" style="justify-content:space-between;flex-wrap:wrap">
-              <select id="adminUsersFilter" style="flex:1;min-width:140px">
-                <option value="all">All Online Users</option>
-                <option value="verified">Online Verified Only</option>
-                <option value="guests">Online Guests Only</option>
-                <option value="registered">All Registered Accounts</option>
-              </select>
-              <button type="button" class="small-btn" id="btnRefreshAdminUsers">↻ Refresh</button>
-            </div>
-            <div class="reports-list" id="adminUsersList"></div>
-          </div>
-          <div class="admin-section">
-            <h4>🚫 Banned Emails (<span id="bannedCount">0</span>)</h4>
-            <div class="reports-list" id="bannedList"></div>
-          </div>
-        </div>
-
-        <div class="admin-tab-pane hidden" data-admin-pane="rooms">
-          <div class="admin-section">
-            <h4>🗺️ Manage Chat Rooms (Add / Rename / Delete)</h4>
-            <div class="editor-list" id="adminRoomsEditor"></div>
-            <button type="button" class="dm-trigger" id="btnAddRoom" style="width:100%;font-size:12px">+ Add New Chat Room</button>
-          </div>
-          <div class="admin-section">
-            <h4>🤖 Manage Dummy Members</h4>
-            <div class="editor-list" id="adminDummyEditor"></div>
-            <button type="button" class="dm-trigger" id="btnAddDummy" style="width:100%;font-size:12px">+ Add Dummy Member</button>
-          </div>
-        </div>
-
-        <div class="admin-tab-pane hidden" data-admin-pane="ads">
-          <div class="admin-section">
-            <h4>💰 Dynamic Ad Placements</h4>
-            <label class="toggle-row">
-              <span>Pop-up Ad Every N Messages</span>
-              <div class="inline-row"><input type="checkbox" id="togAdPopup" /><input type="number" id="numAdFreq" min="5" max="50" style="width:64px" /></div>
-            </label>
-            <div class="editor-list" id="adminAdsEditor"></div>
-            <button type="button" class="dm-trigger" id="btnAddAdSlot" style="width:100%;font-size:12px">+ Add Custom Ad Placement</button>
-          </div>
-          <div class="admin-section">
-            <h4>📢 Global Announcement</h4>
-            <div class="inline-row">
-              <input type="text" id="adminAnnounceInput" placeholder="Send banner message to all rooms..." />
-              <button class="small-btn" id="btnAdminAnnounce">Broadcast</button>
-            </div>
-          </div>
-          <div class="admin-section">
-            <h4>🚩 Reported Messages (<span id="reportsCount">0</span>)</h4>
-            <div class="reports-list" id="reportsList"></div>
-          </div>
-        </div>
-
-        <button class="primary-btn" id="btnSaveAdminAll" style="width:100%;margin-top:8px">Save &amp; Apply All Live ⚡</button>
-      </div>
     </div>
   </div>
 
