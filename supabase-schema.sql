@@ -38,3 +38,6 @@ create table if not exists bharatchat_reports (
   room_id text,
   created_at timestamptz not null default now()
 );
+
+grant all on table bharatchat_users, bharatchat_state, bharatchat_reports to service_role;
+grant usage, select on all sequences in schema public to service_role;
