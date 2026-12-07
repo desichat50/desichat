@@ -5,7 +5,7 @@
   "rewrites": [
     {
       "source": "/api/(.*)",
-      "destination": "https://YOUR_RENDER_OR_RAILWAY_URL/api/$1"
+      "destination": "/api/index.js"
     }
   ]
 }

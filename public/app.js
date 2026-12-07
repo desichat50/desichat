@@ -32,6 +32,8 @@
   let kickedByAdmin = false;
   let reconnectTimer = null;
   let activeSessionPayload = null;
+  let bootstrapStatus = null;
+  let lastOtpToken = "";
 
   const WORDS = ["Chai", "Metro", "Mango", "Samosa", "Rain", "Biryani"];
   let currentVoiceChallenge = { word: "Chai", num: 42 };
@@ -129,6 +131,7 @@
       body: JSON.stringify({ email }),
     }).then((r) => r.json());
     if (!res.ok) return (document.getElementById("signupHint").textContent = res.error);
+    if (res.otpToken) lastOtpToken = res.otpToken;
     document.getElementById("signupHint").textContent = res.devOtp
       ? `OTP sent! (Local dev OTP: ${res.devOtp})`
       : "OTP sent to your email!";
@@ -154,7 +157,7 @@
     const res = await fetch("/api/auth/signup", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ email, code, username, password, city, gender, dob, termsAccepted, location: capturedLocation }),
+      body: JSON.stringify({ email, code, otpToken: lastOtpToken, username, password, city, gender, dob, termsAccepted, location: capturedLocation }),
     }).then((r) => r.json());
     if (!res.ok) return (document.getElementById("signupHint").textContent = res.error);
 
@@ -200,6 +203,7 @@
       body: JSON.stringify({ email }),
     }).then((r) => r.json());
     if (!res.ok) return (document.getElementById("directLoginHint").textContent = res.error);
+    if (res.otpToken) lastOtpToken = res.otpToken;
     document.getElementById("directOtpRow").classList.remove("hidden");
     document.getElementById("directLoginHint").textContent = res.devOtp
       ? `OTP sent! (Local dev OTP: ${res.devOtp})`
@@ -212,7 +216,7 @@
     const res = await fetch("/api/auth/direct-login", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ email, code }),
+      body: JSON.stringify({ email, code, otpToken: lastOtpToken }),
     }).then((r) => r.json());
     if (!res.ok) return (document.getElementById("directLoginHint").textContent = res.error);
 
@@ -278,8 +282,16 @@
       try { ws.close(); } catch {}
     }
 
-    const proto = location.protocol === "https:" ? "wss" : "ws";
-    ws = new WebSocket(`${proto}://${location.host}`);
+    if (bootstrapStatus?.mode === "vercel-supabase" && bootstrapStatus.supabaseUrl && bootstrapStatus.supabasePublishableKey && window.BharatChatRealtime) {
+      ws = window.BharatChatRealtime.createTransport({
+        supabaseUrl: bootstrapStatus.supabaseUrl,
+        supabaseKey: bootstrapStatus.supabasePublishableKey,
+        bootstrap: bootstrapStatus,
+      });
+    } else {
+      const proto = location.protocol === "https:" ? "wss" : "ws";
+      ws = new WebSocket(`${proto}://${location.host}`);
+    }
 
     ws.onopen = () => {
       clearTimeout(reconnectTimer);
@@ -1281,6 +1293,7 @@
       body: JSON.stringify({ email }),
     }).then((r) => r.json());
     if (!res.ok) return (document.getElementById("otpHint").textContent = res.error);
+    if (res.otpToken) lastOtpToken = res.otpToken;
     document.getElementById("otpRow").classList.remove("hidden");
     document.getElementById("otpHint").textContent = `OTP sent! (Local dev OTP: ${res.devOtp})`;
   };
@@ -1291,7 +1304,7 @@
     const res = await fetch("/api/auth/verify-otp", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ email, code, userId: selfUser.id }),
+      body: JSON.stringify({ email, code, otpToken: lastOtpToken, userId: selfUser.id, name: selfUser.name, gender: selfUser.gender, city: selfUser.city }),
     }).then((r) => r.json());
     if (!res.ok) return (document.getElementById("otpHint").textContent = res.error);
     localStorage.setItem(SAVED_EMAIL_KEY, email.toLowerCase());
@@ -1563,7 +1576,9 @@
     adminRoomsCache = res.rooms || [];
     adminDummyCache = res.dummyMembers || [];
     adminAdsCache = Array.isArray(res.settings?.adPlacements) ? res.settings.adPlacements.map((a) => ({ ...a })) : [];
-    adminOnlineUsersCache = res.onlineUsers || [];
+    adminOnlineUsersCache = (res.onlineUsers && res.onlineUsers.length)
+      ? res.onlineUsers
+      : (window.BharatChatRealtime ? window.BharatChatRealtime.getOnlineUsers() : []);
     adminRegUsersCache = res.registeredUsers || [];
     document.getElementById("adminLoginBox").classList.add("hidden");
     document.getElementById("adminControlsBox").classList.remove("hidden");
@@ -1676,7 +1691,9 @@
       body: JSON.stringify({ passcode: adminPasscode }),
     }).then((r) => r.json());
     if (res.ok) {
-      adminOnlineUsersCache = res.onlineUsers || [];
+      adminOnlineUsersCache = (res.onlineUsers && res.onlineUsers.length)
+        ? res.onlineUsers
+        : (window.BharatChatRealtime ? window.BharatChatRealtime.getOnlineUsers() : []);
       adminRegUsersCache = res.registeredUsers || [];
       renderAdminUsers();
       showToast("↻ Users list refreshed!");
@@ -1919,6 +1936,14 @@
       }),
     }).then((r) => r.json());
     if (res.ok) {
+      if (bootstrapStatus?.mode === "vercel-supabase" && window.BharatChatRealtime) {
+        window.BharatChatRealtime.broadcastAdminEvent({
+          kind: "settings_update",
+          settings: nextSettings,
+          rooms: adminRoomsCache,
+          dummyMembers: adminDummyCache,
+        });
+      }
       applyMaintenanceUI(nextSettings.maintenanceMode, nextSettings.maintenanceMessage);
       showToast("✅ Rooms, Dummy Names & Settings updated live!");
     }
@@ -1930,6 +1955,11 @@
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ passcode: adminPasscode, action, targetId, message, email }),
     }).then((r) => r.json());
+    if (bootstrapStatus?.mode === "vercel-supabase" && window.BharatChatRealtime) {
+      if (action === "announce" && message) window.BharatChatRealtime.broadcastAdminEvent({ kind: "announce", text: message });
+      else if (action === "clear_history") window.BharatChatRealtime.broadcastAdminEvent({ kind: "clear_history", roomId: targetId || "all" });
+      else if (["mute", "unmute", "kick"].includes(action) && targetId) window.BharatChatRealtime.broadcastAdminEvent({ kind: action, targetId });
+    }
     if (res.bannedEmails) renderBannedEmails(res.bannedEmails);
     if (res.onlineUsers) {
       adminOnlineUsersCache = res.onlineUsers;
@@ -2034,6 +2064,7 @@
     try {
       const st = await fetch("/api/public/status").then((r) => r.json());
       if (st.ok) {
+        bootstrapStatus = st;
         if (Array.isArray(st.rooms) && st.rooms.length) {
           const sel = document.getElementById("joinRoom");
           if (sel) {
