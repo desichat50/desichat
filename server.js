@@ -41,7 +41,7 @@ const DEFAULT_SETTINGS = {
   allowVoiceNotesInRooms: "verified",
   enableGuestAccounts: true,
   enableVerifiedLounge: true,
-  enableDummyMembers: true,
+  enableDummyMembers: false,
   enableLiveCam: true,
   maintenanceMode: false,
   maintenanceMessage: "BharatChat is currently under scheduled maintenance. We will be back shortly!",

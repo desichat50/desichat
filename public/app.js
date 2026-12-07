@@ -1988,27 +1988,6 @@
 
   document.getElementById("btnCloseAdPopup").onclick = () => document.getElementById("adPopupModal").classList.add("hidden");
   document.getElementById("btnJoinChat").onclick = connectAndJoin;
-  if (new URLSearchParams(location.search).get("demo") === "1") {
-    document.getElementById("quickTestRow").classList.remove("hidden");
-  }
-  document.getElementById("btnQuickFemale").onclick = () => {
-    document.getElementById("joinName").value = "Nikita";
-    document.getElementById("joinCity").value = "Delhi";
-    document.getElementById("joinGender").value = "Female";
-    document.getElementById("joinRoom").value = "delhi";
-    document.getElementById("joinDob").value = "2000-05-15";
-    document.getElementById("rulesCheck").checked = true;
-    connectAndJoin();
-  };
-  document.getElementById("btnQuickMale").onclick = () => {
-    document.getElementById("joinName").value = "Ajay";
-    document.getElementById("joinCity").value = "Jaipur";
-    document.getElementById("joinGender").value = "Male";
-    document.getElementById("joinRoom").value = "rajasthan";
-    document.getElementById("joinDob").value = "1998-08-20";
-    document.getElementById("rulesCheck").checked = true;
-    connectAndJoin();
-  };
   function setMobileNavActive(key) {
     [["chat", "mobNavChat"], ["rooms", "mobNavRooms"], ["members", "mobNavMembers"], ["dms", "mobNavDms"]].forEach(([k, id]) => {
       const el = document.getElementById(id);
